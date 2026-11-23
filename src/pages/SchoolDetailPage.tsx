@@ -710,101 +710,105 @@ const SchoolDetailPage: React.FC<SchoolDetailPageProps> = ({ schoolId }) => {
       />
       <NavBar schoolId={currentId} />
 
-      {/* 2. FIGMA HERO SECTION (Node: 44:1709 / 44:703 / 44:2072 / 44:2332 / 44:2550) */}
-      <section className="w-full bg-white pt-8 sm:pt-12 pb-10">
-        <div className="max-w-[1344px] mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Top Row: Large headline and intro descriptor (Figma: 44:1710 / 44:2073 / 44:2333 / 44:2551) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start mb-8 sm:mb-12">
-            {/* Left Column: Heading 1 (Figma: 44:1711 / 44:2074 / 44:2334 / 44:2552, width: 917px) */}
-            <div className="lg:col-span-8 max-w-[917px]">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[58px] font-medium text-[#020617] tracking-tight leading-[1.14] font-['Plus_Jakarta_Sans',sans-serif]">
-                {isGajananHigh ? (
-                  <>
-                    Shri Gajanan Maharaj
-                    <br className="hidden sm:inline" />
-                    high-school
-                  </>
-                ) : isMgJuniorCollege ? (
-                  <>
-                    Mahatma Gandhi Centennial
-                    <br className="hidden sm:inline" />
-                    Sindhu Junior college
-                  </>
-                ) : isMgHindiPrimary ? (
-                  <>
-                    Mahatma Gandhi Centennial Sindhu
-                    <br className="hidden sm:inline" />
-                    Hindi Primary School.
-                  </>
-                ) : isOnkarlalHigh ? (
-                  <>
-                    Onkarlal Sindhu
-                    <br className="hidden sm:inline" />
-                    High School.
-                  </>
-                ) : isKhubchandJunior ? (
-                  <>
-                    Khubchand Bajaj
-                    <br className="hidden sm:inline" />
-                    Junior College.
-                  </>
-                ) : isMgKindergarten ? (
-                  <>
-                    Mahatma Gandhi
-                    <br className="hidden sm:inline" />
-                    Kindergarten School.
-                  </>
-                ) : isMgEnglishPrimary ? (
-                  <>
-                    Mahatma Gandhi Centennial
-                    <br className="hidden sm:inline" />
-                    Sindhu English Primary High
-                    <br className="hidden sm:inline" />
-                    school &amp; Junior College
-                  </>
-                ) : (
-                  school.figmaHeadline || school.name
-                )}
-              </h1>
-            </div>
+      {/* 2. CINEMATIC FULL-WIDTH HERO SECTION: Edge-to-edge campus banner with overlaid content */}
+      <section className="w-full relative overflow-hidden bg-slate-900 min-h-[440px] sm:min-h-[500px] lg:min-h-[580px] xl:min-h-[640px] flex flex-col justify-end">
+        {/* Campus Background Image - Edge-to-edge with zero side spacing */}
+        <img
+          src={activeHeroImage}
+          alt={school.name}
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
 
-            {/* Right Column: Hero Subtext and Call to Action (Figma: 44:1713, width: 427px) */}
-            <div className="lg:col-span-4 lg:pl-10 flex flex-col justify-start items-start gap-6 pt-1">
-              <p className="text-[#475569] text-base leading-relaxed text-left max-w-sm font-['Plus_Jakarta_Sans',sans-serif]">
-                Our school provides dynamic environment that
-                <br className="hidden sm:inline" />
-                empowers students to new heights.
-              </p>
+        {/* Gradient Scrims: Soft top vignette + Gentle bottom gradient for crystal readability without dimming the image */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-transparent z-10 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent z-10 pointer-events-none" />
 
-              {/* Action Buttons Row (Figma: 44:1716 - Explore More pill + Circle with dot) */}
-              <div className="flex items-center gap-3">
-                <a
-                  href="#about-section"
-                  className="h-10 px-6 rounded-full bg-[#073c96] hover:bg-[#052b6b] text-white text-[12px] font-medium tracking-wide flex items-center justify-center transition-colors shadow-xs"
-                >
-                  Explore More
-                </a>
+        {/* Overlaid Content at the bottom: Aligned with the standard page container */}
+        <div className="relative z-20 w-full pb-8 sm:pb-12 lg:pb-14 pt-24 sm:pt-28">
+          <div className="max-w-[1344px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+              {/* Left Column: Heading 1 in crisp white with drop shadow */}
+              <div className="lg:col-span-7 xl:col-span-8">
+                  <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[42px] xl:text-[48px] font-bold text-white tracking-tight leading-[1.16] drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] font-['Plus_Jakarta_Sans',sans-serif]">
+                    {isGajananHigh ? (
+                      <>
+                        Shri Gajanan Maharaj
+                        <br className="hidden sm:inline" />
+                        high-school
+                      </>
+                    ) : isMgJuniorCollege ? (
+                      <>
+                        Mahatma Gandhi Centennial
+                        <br className="hidden sm:inline" />
+                        Sindhu Junior college
+                      </>
+                    ) : isMgHindiPrimary ? (
+                      <>
+                        Mahatma Gandhi Centennial Sindhu
+                        <br className="hidden sm:inline" />
+                        Hindi Primary School.
+                      </>
+                    ) : isOnkarlalHigh ? (
+                      <>
+                        Onkarlal Sindhu
+                        <br className="hidden sm:inline" />
+                        High School.
+                      </>
+                    ) : isKhubchandJunior ? (
+                      <>
+                        Khubchand Bajaj
+                        <br className="hidden sm:inline" />
+                        Junior College.
+                      </>
+                    ) : isMgKindergarten ? (
+                      <>
+                        Mahatma Gandhi
+                        <br className="hidden sm:inline" />
+                        Kindergarten School.
+                      </>
+                    ) : isMgEnglishPrimary ? (
+                      <>
+                        Mahatma Gandhi Centennial
+                        <br className="hidden sm:inline" />
+                        Sindhu English Primary High
+                        <br className="hidden sm:inline" />
+                        school &amp; Junior College
+                      </>
+                    ) : (
+                      school.figmaHeadline || school.name
+                    )}
+                  </h1>
+                </div>
 
-                <a
-                  href="#about-section"
-                  aria-label="Scroll to about section"
-                  className="w-10 h-10 rounded-full border border-[#cbd5e1] bg-white hover:border-[#073c96] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
-                >
-                  <span className="w-2 h-2 rounded-full bg-[#073c96]" />
-                </a>
+                {/* Right Column: Hero Subtext and Call to Action */}
+                <div className="lg:col-span-5 xl:col-span-4 flex flex-col justify-end items-start gap-4 sm:gap-5">
+                  <p className="text-white/90 text-sm sm:text-base leading-relaxed text-left max-w-sm font-['Plus_Jakarta_Sans',sans-serif] drop-shadow-[0_1px_5px_rgba(0,0,0,0.9)]">
+                    Our school provides dynamic environment that{" "}
+                    <br className="hidden sm:inline" />
+                    empowers students to new heights.
+                  </p>
+
+                  {/* Action Buttons Row */}
+                  <div className="flex items-center gap-3">
+                    <a
+                      href="#about-section"
+                      className="h-10 px-6 rounded-full bg-[#073c96] hover:bg-[#052b6b] text-white text-[12px] sm:text-[13px] font-semibold tracking-wide flex items-center justify-center transition-all shadow-lg hover:shadow-xl active:scale-95"
+                    >
+                      Explore More
+                    </a>
+
+                    <a
+                      href="#about-section"
+                      aria-label="Scroll to about section"
+                      className="w-10 h-10 rounded-full border border-white/50 bg-black/30 backdrop-blur-xs hover:border-white hover:bg-black/50 flex items-center justify-center transition-all cursor-pointer shadow-lg active:scale-95"
+                    >
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8] shadow-[0_0_8px_rgba(56,189,248,0.9)]" />
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-
-          {/* Wide Hero Campus Banner Image */}
-          <div className="w-full relative rounded-2xl overflow-hidden shadow-sm border border-slate-100 bg-slate-100">
-            <img
-              src={activeHeroImage}
-              alt={school.name}
-              className="w-full h-[280px] sm:h-[400px] lg:h-[480px] object-cover object-center"
-            />
-          </div>
-        </div>
       </section>
 
       {/* 3. FIGMA ABOUT SECTION */}

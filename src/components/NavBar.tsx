@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import logo from '../assets/logo.png';
+import badge74Years from '../assets/74-years-badge-white-text.png';
 
 interface NavItem {
   label: string;
@@ -424,8 +425,8 @@ const NavBar: React.FC<NavBarProps> = ({ overlay = false, schoolId }) => {
               }`}
             >
               <div
-                className={`flex items-center gap-2 sm:gap-3 min-w-0 transition-all duration-300 ease-in-out ${
-                  isScrolled ? "pt-0 items-center" : "pt-0 items-start"
+                className={`flex gap-2 sm:gap-3 min-w-0 transition-all duration-300 ease-in-out ${
+                  isScrolled ? "pt-0 items-center" : "pt-0 items-stretch"
                 }`}
               >
                 {/* 1. School Identification Brand: Hanging crest card when at top, merged into navbar after scroll */}
@@ -487,32 +488,23 @@ const NavBar: React.FC<NavBarProps> = ({ overlay = false, schoolId }) => {
                   </a>
                 </div>
 
-                {/* 2. Blue 75+ Years Milestone Badge (Matching the 50 Years badge in video) */}
+                {/* 2. Blue 74 Years Milestone Badge (Aligned at exact same level with white card) */}
                 <div
-                  className={`hidden sm:flex bg-[#073c96] text-white flex-col items-center justify-center text-center shrink-0 min-w-[74px] sm:min-w-[80px] lg:min-w-[86px] select-none transition-all duration-300 ease-in-out ${
+                  className={`hidden sm:flex bg-[#073c96] flex-col items-center justify-center text-center shrink-0 select-none transition-all duration-300 ease-in-out ${
                     isScrolled
-                      ? "border border-blue-400/25 shadow-none rounded-lg px-2 sm:px-2.5 py-1 sm:py-1.5"
-                      : "border-x border-b border-blue-400/25 shadow-xl shadow-black/15 rounded-t-none rounded-b-2xl px-2.5 sm:px-3 pt-1.5 sm:pt-2 pb-3 sm:pb-4 hover:shadow-2xl hover:translate-y-0.5"
+                      ? "border border-blue-400/25 shadow-none rounded-lg px-2 sm:px-2.5 py-1 sm:py-1.5 self-center"
+                      : "border-x border-b border-blue-400/25 shadow-xl shadow-black/15 rounded-t-none rounded-b-2xl px-2.5 sm:px-3 pt-1.5 sm:pt-2 pb-3.5 sm:pb-4.5 hover:shadow-2xl hover:translate-y-0.5"
                   }`}
                 >
-                  <div className="flex items-baseline justify-center gap-0.5">
-                    <span
-                      className={`font-black text-transparent bg-clip-text bg-gradient-to-b from-[#fffbeb] via-[#fef08a] to-[#eab308] font-serif leading-none tracking-tight transition-all duration-300 ${
-                        isScrolled ? "text-sm sm:text-base lg:text-lg" : "text-base sm:text-lg lg:text-xl"
-                      }`}
-                    >
-                      75+
-                    </span>
-                    <span className="text-[6.5px] sm:text-[7px] font-black text-[#fef08a] tracking-widest uppercase leading-none">
-                      YRS
-                    </span>
-                  </div>
-                  <span className="text-[5.5px] sm:text-[6px] font-bold text-white/95 uppercase tracking-wider leading-tight mt-0.5">
-                    EXCELLENCE IN EDUCATION
-                  </span>
-                  <span className="text-[5.5px] sm:text-[6px] font-black text-[#fef08a] uppercase tracking-widest leading-none mt-0.5">
-                    SINCE 1952
-                  </span>
+                  <img
+                    src={badge74Years}
+                    alt="74 Years Excellence in Education Since 1952"
+                    className={`w-auto object-contain transition-all duration-300 ${
+                      isScrolled
+                        ? "h-7 sm:h-8 max-w-[70px] sm:max-w-[80px]"
+                        : "h-9 sm:h-11 lg:h-13 max-w-[85px] sm:max-w-[100px] lg:max-w-[115px]"
+                    }`}
+                  />
                 </div>
               </div>
             </div>
