@@ -1,7 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import capImg from "../../assets/graduation-cap.png";
 import atomImg from "../../assets/atom-science.png";
 import celebrationImg from "../../assets/home-celebration.jpg";
+import skillupImg from "../../assets/about/skillup.jpg";
+import courseImg from "../../assets/about/course.jpg";
+import moodleImg from "../../assets/about/moodle.jpg";
 
 interface NoticeItem {
   id: number;
@@ -25,15 +28,109 @@ const notices: NoticeItem[] = [
   },
 ];
 
-const sideTabs = [
-  { label: "SKILLUP", key: "skillup" },
-  { label: "COURSE", key: "course" },
-  { label: "Extracurricular", key: "extracurricular" },
-  { label: "MOODLE", key: "moodle" },
+interface TabItem {
+  key: string;
+  label: string;
+  title: string;
+  image: string;
+  alt: string;
+  objectPosition?: string;
+}
+
+const sideTabs: TabItem[] = [
+  {
+    key: "skillup",
+    label: "SKILLUP",
+    title: "Skill Development & Student Leadership",
+    image: skillupImg,
+    alt: "SES Student Skill Development and Investiture Ceremony",
+    objectPosition: "center 30%",
+  },
+  {
+    key: "course",
+    label: "COURSE",
+    title: "Academic Curriculum & Learning Excellence",
+    image: courseImg,
+    alt: "Parent-Teacher Academic Guidance and Curriculum Review",
+    objectPosition: "center 45%",
+  },
+  {
+    key: "extracurricular",
+    label: "EXTRACURRICULAR",
+    title: "Sports, Competitions & Cultural Activities",
+    image: celebrationImg,
+    alt: "Sindhu Education Society Extracurricular Trophy and Sports Celebration",
+    objectPosition: "center 45%",
+  },
+  {
+    key: "moodle",
+    label: "MOODLE",
+    title: "Digital Learning & Academic Recognition",
+    image: moodleImg,
+    alt: "SES Institutional Awards, Honours and Moodle Platform Recognition",
+    objectPosition: "center 25%",
+  },
 ];
 
+const AUTOPLAY_INTERVAL = 4000;
+
 const AboutSociety: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<string>("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isPausedRef = useRef(false);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+  const total = sideTabs.length;
+
+  const startAutoPlay = useCallback(() => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    intervalRef.current = setInterval(() => {
+      if (!isPausedRef.current) {
+        setActiveIndex((prev) => (prev + 1) % total);
+      }
+    }, AUTOPLAY_INTERVAL);
+  }, [total]);
+
+  useEffect(() => {
+    startAutoPlay();
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [startAutoPlay]);
+
+  const handleTabClick = (idx: number) => {
+    setActiveIndex(idx);
+    isPausedRef.current = true;
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    setTimeout(() => {
+      isPausedRef.current = false;
+      startAutoPlay();
+    }, 7000);
+  };
+
+  // Touch swipe support for mobile users
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const deltaX = e.changedTouches[0].clientX - touchStartX.current;
+    const deltaY = e.changedTouches[0].clientY - touchStartY.current;
+
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 40) {
+      if (deltaX < 0) {
+        // Next slide
+        handleTabClick((activeIndex + 1) % total);
+      } else {
+        // Prev slide
+        handleTabClick((activeIndex - 1 + total) % total);
+      }
+    }
+    touchStartX.current = null;
+    touchStartY.current = null;
+  };
 
   return (
     <section
@@ -41,6 +138,13 @@ const AboutSociety: React.FC = () => {
       className="relative w-full bg-white pt-0 pb-0 overflow-hidden select-none"
       aria-label="About Sindhu Education Society"
     >
+      <style>{`
+        @keyframes tabFillBar {
+          from { width: 0%; }
+          to   { width: 100%; }
+        }
+      `}</style>
+
       {/* Top 1440px Intro Stage: connector line, gradient title, floating line-art graphics */}
       <div className="max-w-[1440px] mx-auto relative px-4">
         {/* Left Floating Graduation Cap */}
@@ -146,50 +250,102 @@ const AboutSociety: React.FC = () => {
               </div>
             </div>
 
-            {/* Column 2: Featured Event Photo */}
-            <div className="w-full lg:w-[517px] lg:ml-[30px] lg:mt-[59px] shrink-0">
-              <div className="w-full h-[190px] sm:h-[280px] lg:h-[382px] rounded-[14px] sm:rounded-[16px] bg-[#fecdd3]/80 border-[3px] sm:border-[4px] border-white/30 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)] overflow-hidden">
-                <img
-                  src={celebrationImg}
-                  alt="Sindhu Education Society Trophy Presentation and Students"
-                  className="w-full h-full object-cover"
-                />
+            {/* Column 2: Automatic Carousel Photo for Every Tab (No Buttons) */}
+            <div
+              className="w-full lg:w-[517px] lg:ml-[30px] lg:mt-[59px] shrink-0"
+              onMouseEnter={() => {
+                isPausedRef.current = true;
+              }}
+              onMouseLeave={() => {
+                isPausedRef.current = false;
+              }}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              <div className="relative w-full h-[190px] sm:h-[280px] lg:h-[382px] rounded-[14px] sm:rounded-[16px] bg-slate-900 border-[3px] sm:border-[4px] border-white/30 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)] overflow-hidden">
+                {sideTabs.map((tab, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <div
+                      key={tab.key}
+                      className={`absolute inset-0 transition-all duration-700 ease-in-out ${
+                        isActive
+                          ? "opacity-100 scale-100 z-10 pointer-events-auto"
+                          : "opacity-0 scale-[1.03] z-0 pointer-events-none"
+                      }`}
+                    >
+                      <img
+                        src={tab.image}
+                        alt={tab.alt}
+                        className="w-full h-full object-cover select-none pointer-events-none"
+                        style={{ objectPosition: tab.objectPosition || "center" }}
+                        loading={idx === 0 ? "eager" : "lazy"}
+                        draggable={false}
+                      />
+                      {/* Subtle gradient vignette at bottom for depth */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+                    </div>
+                  );
+                })}
+
+                {/* Subtle progress indicator bar at the bottom of the photo */}
+                <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/20 z-20 overflow-hidden">
+                  <div
+                    key={`bar-${activeIndex}`}
+                    className="h-full bg-[#40c843] rounded-full"
+                    style={{
+                      animation: `tabFillBar ${AUTOPLAY_INTERVAL}ms linear forwards`,
+                    }}
+                  />
+                </div>
               </div>
             </div>
 
             {/* Column 3: Vertical Partner Labels Strip (Desktop Only) */}
-            <div className="hidden lg:flex w-[77px] h-[497px] ml-[31px] mt-[2px] border-l border-white/20 pl-[15px] pt-[22px] pb-[20px] flex-col items-center justify-between shrink-0">
-              {sideTabs.map((tab) => {
-                const isActive = activeTab === tab.key;
+            <div className="hidden lg:flex w-[77px] h-[497px] ml-[31px] mt-[2px] border-l border-white/20 pl-[15px] pt-[22px] pb-[20px] flex-col items-center justify-between shrink-0 relative">
+              {sideTabs.map((tab, idx) => {
+                const isActive = activeIndex === idx;
                 return (
                   <button
                     key={tab.key}
                     type="button"
-                    onClick={() => setActiveTab(tab.key)}
-                    className={`[writing-mode:vertical-rl] rotate-180 text-[12px] font-semibold leading-[16px] tracking-[1.2px] whitespace-nowrap transition-colors cursor-pointer py-2 ${
-                      isActive ? "text-white" : "text-[#bfdbfe] hover:text-white"
+                    onClick={() => handleTabClick(idx)}
+                    className={`group relative [writing-mode:vertical-rl] rotate-180 text-[12px] uppercase leading-[16px] tracking-[1.4px] whitespace-nowrap transition-all duration-300 cursor-pointer py-3.5 px-1 ${
+                      isActive
+                        ? "text-white font-bold drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)] scale-105"
+                        : "text-[#bfdbfe]/70 hover:text-white font-medium"
                     }`}
+                    title={tab.title}
                   >
-                    {tab.label}
+                    {/* Active indicator dot / line anchored to the left border */}
+                    {isActive && (
+                      <span className="absolute -left-[16px] top-1/2 -translate-y-1/2 w-1.5 h-6 rounded-full bg-[#40c843] shadow-[0_0_8px_#40c843] animate-pulse" />
+                    )}
+                    <span>{tab.label}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Mobile Bottom Partner Labels Strip (matches screenshot) */}
-            <div className="flex lg:hidden items-center justify-between pt-4 pb-1 border-t border-white/15 w-full">
-              {sideTabs.map((tab) => {
-                const isActive = activeTab === tab.key;
+            {/* Mobile Bottom Partner Labels Strip */}
+            <div className="flex lg:hidden items-center justify-between pt-3.5 pb-1 border-t border-white/15 w-full overflow-x-auto scrollbar-none gap-2">
+              {sideTabs.map((tab, idx) => {
+                const isActive = activeIndex === idx;
                 return (
                   <button
                     key={tab.key}
                     type="button"
-                    onClick={() => setActiveTab(tab.key)}
-                    className={`text-[10px] sm:text-[11px] font-bold tracking-[1.2px] sm:tracking-[1.5px] uppercase transition-colors cursor-pointer px-1 py-1 ${
-                      isActive ? "text-white underline underline-offset-4" : "text-[#bfdbfe] hover:text-white"
+                    onClick={() => handleTabClick(idx)}
+                    className={`relative text-[10px] sm:text-[11.5px] font-bold tracking-[0.5px] uppercase transition-colors cursor-pointer py-1.5 px-1 shrink-0 ${
+                      isActive
+                        ? "text-white"
+                        : "text-[#bfdbfe]/70 hover:text-white"
                     }`}
                   >
-                    {tab.label}
+                    <span>{tab.label}</span>
+                    {isActive && (
+                      <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#40c843] rounded-full shadow-[0_0_6px_rgba(64,200,67,0.5)]" />
+                    )}
                   </button>
                 );
               })}

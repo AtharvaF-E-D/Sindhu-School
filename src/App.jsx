@@ -15,6 +15,7 @@ import SportsPage from './pages/SportsPage';
 import ParentPathwayAppPage from './pages/ParentPathwayAppPage';
 import SesAlumniPage from './pages/SesAlumniPage';
 import NotableAlumniPage from './pages/NotableAlumniPage';
+import SchoolDetailPage from './pages/SchoolDetailPage';
 import MobileBottomNav from './components/MobileBottomNav';
 
 const ROUTE_SEGMENTS = {
@@ -117,6 +118,14 @@ const resolveRoute = (hash, path) => {
   const hashSegment = hash.replace(/^#/, '');
   const pathSegment = path.replace(/^\/+|\/+$/g, '');
   const segment = hash === '#' ? 'home' : hashSegment || pathSegment;
+
+  if (segment.startsWith('school/')) {
+    const schoolId = segment.replace(/^school\//, '');
+    return { page: 'school-detail', schoolId: schoolId, targetId: null };
+  }
+  if (segment === 'school' || segment === 'school-detail') {
+    return { page: 'school-detail', schoolId: 'khubchand-central', targetId: null };
+  }
 
   if (ROUTE_SEGMENTS.notableAlumni.has(segment)) {
     if (
@@ -223,6 +232,7 @@ const resolveRoute = (hash, path) => {
 
 const PAGE_TITLES = {
   home: 'Sindhu Education Society | Excellence Since 1952',
+  'school-detail': 'School Details | Sindhu Education Society',
   about: 'About Society | Sindhu Education Society',
   'schools-curriculum': 'Schools & Curriculum | Sindhu Education Society',
   'core-values': 'Core Values | Sindhu Education Society',
@@ -247,6 +257,7 @@ function App() {
   );
 
   const [currentPage, setCurrentPage] = useState(initialRoute.page || 'home');
+  const [currentSchoolId, setCurrentSchoolId] = useState(initialRoute.schoolId || 'khubchand-central');
   const [scrollTarget, setScrollTarget] = useState(initialRoute.targetId);
 
   useEffect(() => {
@@ -280,11 +291,14 @@ function App() {
 
       if (resolved.page) {
         setCurrentPage(resolved.page);
+        if (resolved.schoolId) {
+          setCurrentSchoolId(resolved.schoolId);
+        }
         if (resolved.targetId) {
           setScrollTarget(resolved.targetId);
         } else {
           setScrollTarget(null);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: 'instant' });
         }
         return;
       }
@@ -308,7 +322,9 @@ function App() {
 
   return (
     <div className="pb-16 md:pb-0">
-      {currentPage === 'notable-alumni' ? (
+      {currentPage === 'school-detail' ? (
+        <SchoolDetailPage schoolId={currentSchoolId} />
+      ) : currentPage === 'notable-alumni' ? (
         <NotableAlumniPage />
       ) : currentPage === 'ses-alumni' ? (
         <SesAlumniPage />

@@ -2,10 +2,14 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import heroBanner1 from "../../assets/hero-banner-1.jpg";
 import heroBanner2 from "../../assets/hero-banner-2.jpg";
 import heroBanner3 from "../../assets/hero-banner-3.jpg";
+import heroBannerMobile1 from "../../assets/hero-banner-mobile-1.jpg";
+import heroBannerMobile2 from "../../assets/hero-banner-mobile-2.jpg";
+import heroBannerMobile3 from "../../assets/hero-banner-mobile-3.jpg";
 
 interface Slide {
   id: number;
   image: string;
+  mobileImage: string;
   alt: string;
   ctaHref: string;
 }
@@ -14,18 +18,21 @@ const slides: Slide[] = [
   {
     id: 0,
     image: heroBanner1,
+    mobileImage: heroBannerMobile1,
     alt: "Inspiring Young Minds – Shaping a Better Tomorrow",
     ctaHref: "#admissions",
   },
   {
     id: 1,
     image: heroBanner2,
+    mobileImage: heroBannerMobile2,
     alt: "Empowering Young Minds – For a Brighter Future",
     ctaHref: "#admissions",
   },
   {
     id: 2,
     image: heroBanner3,
+    mobileImage: heroBannerMobile3,
     alt: "Nurturing Young Minds – Building a Brighter Tomorrow",
     ctaHref: "#admissions",
   },
@@ -40,6 +47,8 @@ const HeroSection: React.FC = () => {
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pausedRef = useRef(false);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
   const total = slides.length;
 
   const goTo = useCallback(
@@ -98,6 +107,29 @@ const HeroSection: React.FC = () => {
   const handleDot = (idx: number) =>
     manualGo(idx, idx > current ? "next" : "prev");
 
+  // Touch swipe handlers (like Ryan Group mobile carousel)
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const deltaX = e.changedTouches[0].clientX - touchStartX.current;
+    const deltaY = e.changedTouches[0].clientY - touchStartY.current;
+
+    // Only swipe if horizontal movement is dominant and > 40px
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 40) {
+      if (deltaX < 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    }
+    touchStartX.current = null;
+    touchStartY.current = null;
+  };
+
   // Animation: incoming slide slides in, outgoing slides out
   const getSlideStyle = (idx: number): string => {
     if (idx === current) {
@@ -142,19 +174,27 @@ const HeroSection: React.FC = () => {
         }
       `}</style>
 
-      {/* Slide Stack: Maintains exact native aspect ratio of banner images so full graphic is shown without cropping */}
-      <div className="relative w-full max-w-[1920px] mx-auto aspect-[1024/546]">
+      {/* Slide Stack: Responsive aspect ratio (vertical portrait on mobile, panoramic landscape on desktop) */}
+      <div
+        className="relative w-full max-w-[1920px] mx-auto aspect-[9/15] sm:aspect-[1024/546] touch-pan-y"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         {slides.map((slide, idx) => (
           <div
             key={slide.id}
             className={`absolute inset-0 transition-opacity duration-100 ${getSlideStyle(idx)}`}
           >
-            <img
-              src={slide.image}
-              alt={slide.alt}
-              className="w-full h-full object-cover object-top select-none pointer-events-none"
-              draggable={false}
-            />
+            <picture className="w-full h-full block">
+              <source media="(max-width: 639px)" srcSet={slide.mobileImage} />
+              <img
+                src={slide.image}
+                alt={slide.alt}
+                className="w-full h-full object-cover object-center sm:object-top select-none pointer-events-none"
+                draggable={false}
+                loading={idx === 0 ? "eager" : "lazy"}
+              />
+            </picture>
           </div>
         ))}
 

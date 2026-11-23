@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import mgHighSchoolImg from "../../assets/schools/mg-high-school-assembly.png";
 import mgEnglishPrimaryImg from "../../assets/schools/mg-english-primary-high-school.png";
 import mgKindergartenImg from "../../assets/schools/mg-kindergarten.png";
@@ -216,8 +216,6 @@ const schoolsList: SchoolItem[] = [
 ];
 
 const OurSchoolsGrid: React.FC = () => {
-  const [selectedSchool, setSelectedSchool] = useState<SchoolItem | null>(null);
-
   return (
     <section
       id="our-schools-network"
@@ -241,10 +239,11 @@ const OurSchoolsGrid: React.FC = () => {
         <div className="w-full overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0 pb-4">
           <div className="grid grid-cols-[265px_265px] xs:grid-cols-[280px_280px] sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-x-[23px] lg:gap-y-[61px] w-max sm:w-full">
             {schoolsList.map((school) => (
-              <div
+              <a
                 key={school.id}
-                onClick={() => setSelectedSchool(school)}
+                href={`#school/${school.id}`}
                 className="group flex flex-col cursor-pointer transition-all duration-300 w-[265px] xs:w-[280px] sm:w-auto"
+                title={`Explore ${school.name} details page`}
               >
                 {/* Card Image */}
                 <div className="relative w-full h-[200px] xs:h-[215px] sm:h-[250px] lg:h-[272px] rounded-[22px] sm:rounded-[26px] overflow-hidden bg-slate-100 shadow-sm">
@@ -269,14 +268,9 @@ const OurSchoolsGrid: React.FC = () => {
                     {school.name}
                   </h3>
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedSchool(school);
-                    }}
-                    className="w-[38px] h-[38px] xs:w-[40px] xs:h-[40px] sm:w-[44px] sm:h-[44px] lg:w-[50px] lg:h-[50px] rounded-full bg-[#073c96] text-white flex items-center justify-center shrink-0 group-hover:bg-[#06307a] transition-all duration-200 cursor-pointer shadow-sm"
-                    aria-label={`View details for ${school.name}`}
+                  <div
+                    className="w-[38px] h-[38px] xs:w-[40px] xs:h-[40px] sm:w-[44px] sm:h-[44px] lg:w-[50px] lg:h-[50px] rounded-full bg-[#073c96] text-white flex items-center justify-center shrink-0 group-hover:bg-[#06307a] transition-all duration-200 shadow-sm group-hover:scale-105"
+                    aria-hidden="true"
                   >
                     <svg
                       className="w-[18px] h-[18px] xs:w-[20px] xs:h-[20px] sm:w-[22px] sm:h-[22px] lg:w-[24px] lg:h-[24px] stroke-current transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -289,117 +283,13 @@ const OurSchoolsGrid: React.FC = () => {
                       <line x1="7" y1="17" x2="17" y2="7" />
                       <polyline points="7 7 17 7 17 17" />
                     </svg>
-                  </button>
+                  </div>
                 </div>
-              </div>
+              </a>
             ))}
           </div>
         </div>
       </div>
-
-      {/* Interactive Modal Dialog on Card / Button Click */}
-      {selectedSchool && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-200"
-          onClick={() => setSelectedSchool(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-school-title"
-        >
-          <div
-            className="relative w-full max-w-lg bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="relative w-full h-56 sm:h-64 bg-slate-100">
-              <img
-                src={selectedSchool.image}
-                alt={selectedSchool.name}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
-
-              <button
-                type="button"
-                onClick={() => setSelectedSchool(null)}
-                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Close modal"
-              >
-                ✕
-              </button>
-
-              <div className="absolute bottom-4 left-4 right-4 text-white">
-                <span className="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-xs inline-block mb-1.5">
-                  {selectedSchool.board}
-                </span>
-                <h3
-                  id="modal-school-title"
-                  className="text-xl sm:text-2xl font-bold leading-tight"
-                >
-                  {selectedSchool.name}
-                </h3>
-              </div>
-            </div>
-
-            <div className="p-6 sm:p-7">
-              <p className="text-slate-600 text-sm leading-relaxed">
-                {selectedSchool.description}
-              </p>
-
-              <div className="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs sm:text-sm text-slate-700">
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-slate-900 w-24">
-                    Location:
-                  </span>
-                  <span className="text-slate-600">
-                    {selectedSchool.location}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-slate-900 w-24">
-                    Offerings:
-                  </span>
-                  <span className="text-slate-600">
-                    {selectedSchool.grades}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-4 pt-4 border-t border-slate-100">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                  Key Campus Highlights
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedSchool.highlights.map((item, idx) => (
-                    <span
-                      key={idx}
-                      className="px-2.5 py-1 rounded-md text-xs font-medium bg-blue-50 text-[#073c96]"
-                    >
-                      ✓ {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setSelectedSchool(null)}
-                  className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-                >
-                  Close
-                </button>
-                <a
-                  href="#admissions"
-                  onClick={() => setSelectedSchool(null)}
-                  className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#073c96] hover:bg-[#06307a] text-white shadow-xs transition-colors"
-                >
-                  Admissions Inquiry
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 };

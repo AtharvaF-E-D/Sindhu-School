@@ -249,9 +249,95 @@ const isDropdownItemActive = (href: string, activeHash: string) => {
 
 interface NavBarProps {
   overlay?: boolean;
+  schoolId?: string;
 }
 
-const NavBar: React.FC<NavBarProps> = ({ overlay = false }) => {
+interface SchoolBrandingInfo {
+  id: string;
+  fullName: string;
+  subtext: string;
+}
+
+const SCHOOL_BRANDING_MAP: Record<string, { fullName: string; subtext: string }> = {
+  'mg-high-school': {
+    fullName: 'Mahatma Gandhi Centennial Sindhu High School',
+    subtext: 'Jaripatka, Nagpur (State Board)',
+  },
+  'mg-english-primary': {
+    fullName: 'Mahatma Gandhi Centennial Sindhu English Primary High School & Jr. College',
+    subtext: 'Jaripatka, Nagpur (State Board)',
+  },
+  'mg-kindergarten': {
+    fullName: 'Mahatma Gandhi Centennial Sindhu Kindergarten School',
+    subtext: 'Jaripatka, Nagpur (NEP 2020)',
+  },
+  'khubchand-junior': {
+    fullName: 'Khubchand Bajaj Junior College',
+    subtext: 'Jaripatka, Nagpur (HSC Board)',
+  },
+  'onkarlal-high': {
+    fullName: 'Onkarlal Sindhu High School',
+    subtext: 'Pachpaoli, Nagpur (State Board)',
+  },
+  'mg-hindi-primary': {
+    fullName: 'Mahatma Gandhi Centennial Sindhu Hindi Primary School',
+    subtext: 'Jaripatka, Nagpur (State Board)',
+  },
+  'mg-junior-college': {
+    fullName: 'Mahatma Gandhi Centennial Sindhu Junior College',
+    subtext: 'Jaripatka, Nagpur (HSC Board)',
+  },
+  'gajanan-high': {
+    fullName: 'Shri Gajanan Maharaj high-school',
+    subtext: 'Bhorgad, Katol Road (State Board)',
+  },
+  'khubchand-central': {
+    fullName: 'Khubchand Bajaj Central Public School',
+    subtext: 'Jaripatka, Nagpur (CBSE)',
+  },
+  'kc-pharmacy': {
+    fullName: 'K.C. Bajaj College of Pharmacy',
+    subtext: 'Jaripatka, Nagpur (PCI / MSBTE)',
+  },
+  'chirayu-education-1': {
+    fullName: 'Chirayu K.C. Bajaj College of Education',
+    subtext: 'Jaripatka, Nagpur (NCTE / RTMNU)',
+  },
+  'chirayu-education-2': {
+    fullName: 'Chirayu K.C. Bajaj College of Education',
+    subtext: 'Jaripatka, Nagpur (NCTE / RTMNU)',
+  },
+};
+
+const getSchoolBranding = (idOrHash?: string): SchoolBrandingInfo | null => {
+  if (!idOrHash) return null;
+  const clean = idOrHash.toLowerCase().trim().replace(/^#\/?/, '').replace(/^school\//, '');
+  if (!clean || clean === 'home' || clean === 'about') return null;
+
+  let matchedId = '';
+  if (clean.includes('gajanan')) matchedId = 'gajanan-high';
+  else if (clean.includes('sindhu') && clean.includes('junior') && !clean.includes('khubchand') && !clean.includes('english')) matchedId = 'mg-junior-college';
+  else if (clean.includes('hindi')) matchedId = 'mg-hindi-primary';
+  else if (clean.includes('onkarlal')) matchedId = 'onkarlal-high';
+  else if (clean.includes('khubchand') && clean.includes('junior')) matchedId = 'khubchand-junior';
+  else if (clean.includes('kindergarten') || clean.includes('kinder garten')) matchedId = 'mg-kindergarten';
+  else if (clean.includes('english') || (clean.includes('primary') && !clean.includes('hindi'))) matchedId = 'mg-english-primary';
+  else if (clean.includes('high-school') || clean === 'mg-high' || clean === 'mg-high-school') matchedId = 'mg-high-school';
+  else if (clean.includes('pharmacy')) matchedId = 'kc-pharmacy';
+  else if (clean.includes('chirayu')) matchedId = 'chirayu-education-1';
+  else if (clean.includes('central') || clean === 'khubchand' || clean === 'khubchand-central') matchedId = 'khubchand-central';
+  else if (SCHOOL_BRANDING_MAP[clean]) matchedId = clean;
+
+  if (matchedId && SCHOOL_BRANDING_MAP[matchedId]) {
+    return {
+      id: matchedId,
+      ...SCHOOL_BRANDING_MAP[matchedId],
+    };
+  }
+  return null;
+};
+
+const NavBar: React.FC<NavBarProps> = ({ overlay = false, schoolId }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [expandedMobileGroup, setExpandedMobileGroup] = useState<string | null>(null);
@@ -315,39 +401,147 @@ const NavBar: React.FC<NavBarProps> = ({ overlay = false }) => {
   }, [mobileMenuOpen, activeHash]);
 
   const isTransparent = overlay && !isScrolled;
+  const activeSchool = getSchoolBranding(schoolId || activeHash);
 
   return (
     <nav
       className={`w-full overflow-visible transition-all duration-300 z-40 ${
         overlay
           ? isTransparent && !mobileMenuOpen
-            ? "absolute top-0 left-0 bg-gradient-to-b from-black/70 via-black/30 to-transparent border-transparent"
+            ? "max-lg:sticky max-lg:top-0 max-lg:bg-white max-lg:border-b max-lg:border-slate-100 max-lg:shadow-xs lg:absolute lg:top-0 lg:left-0 lg:bg-transparent lg:bg-gradient-to-b lg:from-black/70 lg:via-black/30 lg:to-transparent lg:border-none lg:shadow-none"
             : "sticky top-0 bg-white/98 backdrop-blur-md border-b border-slate-100 shadow-sm"
           : "sticky top-0 bg-white border-b border-slate-100 shadow-xs"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="flex items-center justify-between h-16 sm:h-18">
-          {/* 1. Left: Overhanging Logo Badge (Anchored flush to top across all pages) */}
-          <div className="self-start relative shrink-0">
-            <a
-              href="#home"
-              className="absolute top-0 left-0 bg-white shadow-xl shadow-black/20 rounded-t-none rounded-b-2xl border-x border-b border-slate-200/80 px-3 sm:px-4.5 pt-2 sm:pt-2.5 pb-3 sm:pb-4.5 z-50 flex flex-col items-center justify-center transition-all duration-200 hover:shadow-2xl hover:translate-y-0.5 group cursor-pointer"
-              aria-label="Sindhu Education Society Homepage"
+          {/* 1. Left: Logo Badge */}
+          {activeSchool ? (
+            /* School-specific institutional lockup: Hanging card at top, seamless merged in navbar after scroll */
+            <div
+              className={`relative z-50 min-w-0 shrink flex transition-all duration-300 ease-in-out ${
+                isScrolled ? "self-center items-center" : "self-start items-start"
+              }`}
             >
-              <img
-                src={logo}
-                alt="Sindhu Education Society Logo"
-                className="h-14 sm:h-18 lg:h-22 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
-              />
-            </a>
+              <div
+                className={`flex items-center gap-2 sm:gap-3 min-w-0 transition-all duration-300 ease-in-out ${
+                  isScrolled ? "pt-0 items-center" : "pt-0 items-start"
+                }`}
+              >
+                {/* 1. School Identification Brand: Hanging crest card when at top, merged into navbar after scroll */}
+                <div
+                  className={`transition-all duration-300 ease-in-out flex items-center min-w-0 max-w-full ${
+                    isScrolled
+                      ? "bg-transparent border-0 shadow-none rounded-none p-0 gap-2 sm:gap-2.5"
+                      : "bg-white border-x border-b border-slate-200/90 shadow-xl shadow-black/15 rounded-t-none rounded-b-2xl px-2.5 sm:px-3.5 pt-1.5 sm:pt-2 pb-3.5 sm:pb-4.5 gap-2 sm:gap-3 hover:shadow-2xl hover:translate-y-0.5"
+                  }`}
+                >
+                  {/* SES Logo Emblem */}
+                  <a
+                    href="#home"
+                    className="shrink-0 transition-transform duration-200 hover:scale-105"
+                    title="Sindhu Education Society Home"
+                    aria-label="Sindhu Education Society Home"
+                  >
+                    <img
+                      src={logo}
+                      alt="Sindhu Education Society Logo"
+                      className={`w-auto object-contain transition-all duration-300 ${
+                        isScrolled ? "h-8 sm:h-9 lg:h-10" : "h-9 sm:h-11 lg:h-13"
+                      }`}
+                    />
+                  </a>
 
-            {/* Spacer placeholder to reserve width so links never collide with the hanging badge */}
-            <div className="w-[84px] sm:w-[110px] lg:w-[130px] h-1" aria-hidden="true" />
-          </div>
+                  {/* Vertical Divider Line */}
+                  <div
+                    className={`w-[1.5px] bg-slate-200 shrink-0 transition-all duration-300 ${
+                      isScrolled ? "h-6 sm:h-7 lg:h-8" : "h-7 sm:h-9 lg:h-11"
+                    }`}
+                    aria-hidden="true"
+                  />
+
+                  {/* School Name & Location/Board */}
+                  <a
+                    href={`#school/${activeSchool.id}`}
+                    className="flex flex-col justify-center text-left min-w-0"
+                    title={activeSchool.fullName}
+                  >
+                    <span
+                      className={`font-extrabold text-[#073c96] leading-tight tracking-tight uppercase line-clamp-2 transition-all duration-300 ${
+                        isScrolled
+                          ? "text-[10px] sm:text-[11px] lg:text-[11.5px] xl:text-[12.5px] max-w-[125px] xs:max-w-[165px] sm:max-w-[195px] lg:max-w-[235px] xl:max-w-[275px]"
+                          : "text-[10.5px] sm:text-[11.5px] lg:text-[12px] xl:text-[13px] max-w-[130px] xs:max-w-[170px] sm:max-w-[200px] lg:max-w-[240px] xl:max-w-[280px]"
+                      }`}
+                    >
+                      {activeSchool.fullName}
+                    </span>
+                    <span
+                      className={`font-bold text-[#ea580c] tracking-wide uppercase leading-tight truncate mt-0.5 transition-all duration-300 ${
+                        isScrolled
+                          ? "text-[8px] sm:text-[9px] lg:text-[9.5px] max-w-[125px] xs:max-w-[165px] sm:max-w-[195px] lg:max-w-[235px] xl:max-w-[275px]"
+                          : "text-[8.5px] sm:text-[9.5px] lg:text-[10px] max-w-[130px] xs:max-w-[170px] sm:max-w-[200px] lg:max-w-[240px] xl:max-w-[280px]"
+                      }`}
+                    >
+                      {activeSchool.subtext}
+                    </span>
+                  </a>
+                </div>
+
+                {/* 2. Blue 75+ Years Milestone Badge (Matching the 50 Years badge in video) */}
+                <div
+                  className={`hidden sm:flex bg-[#073c96] text-white flex-col items-center justify-center text-center shrink-0 min-w-[74px] sm:min-w-[80px] lg:min-w-[86px] select-none transition-all duration-300 ease-in-out ${
+                    isScrolled
+                      ? "border border-blue-400/25 shadow-none rounded-lg px-2 sm:px-2.5 py-1 sm:py-1.5"
+                      : "border-x border-b border-blue-400/25 shadow-xl shadow-black/15 rounded-t-none rounded-b-2xl px-2.5 sm:px-3 pt-1.5 sm:pt-2 pb-3 sm:pb-4 hover:shadow-2xl hover:translate-y-0.5"
+                  }`}
+                >
+                  <div className="flex items-baseline justify-center gap-0.5">
+                    <span
+                      className={`font-black text-transparent bg-clip-text bg-gradient-to-b from-[#fffbeb] via-[#fef08a] to-[#eab308] font-serif leading-none tracking-tight transition-all duration-300 ${
+                        isScrolled ? "text-sm sm:text-base lg:text-lg" : "text-base sm:text-lg lg:text-xl"
+                      }`}
+                    >
+                      75+
+                    </span>
+                    <span className="text-[6.5px] sm:text-[7px] font-black text-[#fef08a] tracking-widest uppercase leading-none">
+                      YRS
+                    </span>
+                  </div>
+                  <span className="text-[5.5px] sm:text-[6px] font-bold text-white/95 uppercase tracking-wider leading-tight mt-0.5">
+                    EXCELLENCE IN EDUCATION
+                  </span>
+                  <span className="text-[5.5px] sm:text-[6px] font-black text-[#fef08a] uppercase tracking-widest leading-none mt-0.5">
+                    SINCE 1952
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Standard Overhanging Logo Badge (Across standard pages) */
+            <div className="self-start relative shrink-0">
+              <a
+                href="#home"
+                className="absolute top-0 left-0 bg-white shadow-xl shadow-black/20 rounded-t-none rounded-b-2xl border-x border-b border-slate-200/80 px-3 sm:px-4.5 pt-2 sm:pt-2.5 pb-3 sm:pb-4.5 z-50 flex flex-col items-center justify-center transition-all duration-200 hover:shadow-2xl hover:translate-y-0.5 group cursor-pointer"
+                aria-label="Sindhu Education Society Homepage"
+              >
+                <img
+                  src={logo}
+                  alt="Sindhu Education Society Logo"
+                  className="h-14 sm:h-18 lg:h-22 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+                />
+              </a>
+
+              {/* Spacer placeholder to reserve width so links never collide with the hanging badge */}
+              <div className="w-[84px] sm:w-[110px] lg:w-[130px] h-1" aria-hidden="true" />
+            </div>
+          )}
 
           {/* 2. Center: Navigation Links */}
-          <div className="hidden lg:flex items-center justify-center gap-5 xl:gap-7 text-[14px] font-medium flex-1 px-3">
+          <div
+            className={`hidden lg:flex items-center justify-center text-[13.5px] xl:text-[14px] font-medium flex-1 px-2 xl:px-3 ${
+              activeSchool ? "gap-3.5 xl:gap-6" : "gap-5 xl:gap-7"
+            }`}
+          >
             {navItems.map((item) => {
               const isGroupActive = isDropdownGroupActive(item.label, activeHash);
               if (!item.hasDropdown) {
@@ -470,11 +664,7 @@ const NavBar: React.FC<NavBarProps> = ({ overlay = false }) => {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full transition-colors cursor-pointer flex items-center justify-center border ${
-                  isTransparent && !mobileMenuOpen
-                    ? "text-white hover:bg-white/20 border-white/30 backdrop-blur-xs drop-shadow-sm"
-                    : "text-slate-800 hover:text-[#073c96] bg-slate-100 hover:bg-slate-200 border-slate-200/80"
-                }`}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full transition-colors cursor-pointer flex items-center justify-center border text-slate-800 hover:text-[#073c96] bg-slate-100 hover:bg-slate-200 border-slate-200/80 shadow-xs"
                 aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
                 title="Menu"
               >
@@ -491,7 +681,12 @@ const NavBar: React.FC<NavBarProps> = ({ overlay = false }) => {
             </div>
 
             {/* Desktop Balancing Spacer (Preserves center alignment on desktop) */}
-            <div className="hidden lg:block w-[84px] sm:w-[110px] lg:w-[130px] h-1" aria-hidden="true" />
+            <div
+              className={`hidden lg:block h-1 ${
+                activeSchool ? "w-0 xl:w-4 2xl:w-8" : "w-[84px] sm:w-[110px] lg:w-[130px]"
+              }`}
+              aria-hidden="true"
+            />
           </div>
         </div>
       </div>
@@ -503,22 +698,43 @@ const NavBar: React.FC<NavBarProps> = ({ overlay = false }) => {
           <div className="lg:hidden fixed inset-0 z-[99999] bg-white flex flex-col justify-between overflow-y-auto animate-in fade-in duration-150">
             {/* Top Bar inside Fullscreen Portal */}
             <div className="sticky top-0 z-10 bg-white border-b border-slate-100 px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between shrink-0 shadow-xs">
-              {/* Left: Overhanging Logo Badge */}
-              <div className="self-start relative shrink-0">
-                <a
-                  href="#home"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="absolute top-0 left-0 bg-white shadow-xl shadow-black/20 rounded-t-none rounded-b-2xl border-x border-b border-slate-200/80 px-3 sm:px-4.5 pt-2 sm:pt-2.5 pb-3 sm:pb-4.5 z-50 flex flex-col items-center justify-center cursor-pointer"
-                  aria-label="Sindhu Education Society Homepage"
-                >
-                  <img
-                    src={logo}
-                    alt="Sindhu Education Society Logo"
-                    className="h-14 sm:h-18 w-auto object-contain"
-                  />
-                </a>
-                <div className="w-[84px] sm:w-[110px] h-1" aria-hidden="true" />
-              </div>
+              {/* Left: Brand Header inside Mobile Menu */}
+              {activeSchool ? (
+                <div className="flex items-center gap-2 py-1">
+                  <div className="bg-white border border-slate-200/90 shadow-xs rounded-lg px-2 py-1 flex items-center gap-2">
+                    <img
+                      src={logo}
+                      alt="Sindhu Education Society Logo"
+                      className="h-7 w-auto object-contain"
+                    />
+                    <div className="w-[1.5px] h-5 bg-slate-200" aria-hidden="true" />
+                    <div className="flex flex-col text-left">
+                      <span className="font-extrabold text-[#073c96] text-[10px] sm:text-[11px] leading-tight uppercase line-clamp-1 max-w-[160px] sm:max-w-[220px]">
+                        {activeSchool.fullName}
+                      </span>
+                      <span className="font-bold text-[#ea580c] text-[8px] sm:text-[9px] uppercase leading-tight truncate max-w-[160px] sm:max-w-[220px]">
+                        {activeSchool.subtext}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="self-start relative shrink-0">
+                  <a
+                    href="#home"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="absolute top-0 left-0 bg-white shadow-xl shadow-black/20 rounded-t-none rounded-b-2xl border-x border-b border-slate-200/80 px-3 sm:px-4.5 pt-2 sm:pt-2.5 pb-3 sm:pb-4.5 z-50 flex flex-col items-center justify-center cursor-pointer"
+                    aria-label="Sindhu Education Society Homepage"
+                  >
+                    <img
+                      src={logo}
+                      alt="Sindhu Education Society Logo"
+                      className="h-14 sm:h-18 w-auto object-contain"
+                    />
+                  </a>
+                  <div className="w-[84px] sm:w-[110px] h-1" aria-hidden="true" />
+                </div>
+              )}
 
               {/* Right: Phone Call Button + Close 'X' Button */}
               <div className="flex items-center gap-2 sm:gap-2.5">
